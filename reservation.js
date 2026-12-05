@@ -7,25 +7,50 @@ document.addEventListener("DOMContentLoaded", () => {
     const timeSelect = document.getElementById("time");
 
     dateInput.addEventListener("change", () => {
-        const dateSelected = new Date(dateInput.value);
-        const dayOfWeek = dateSelected.getDay();
+        const dateStr = dateInput.value; // Format YYYY-MM-DD
+        if (!dateStr) return;
+
+        // Création de la date en local (évite les décalages de fuseau horaire UTC)
+        const [year, month, day] = dateStr.split("-").map(Number);
+        const dateSelected = new Date(year, month - 1, day);
+        const dayOfWeek = dateSelected.getDay(); // 0 = Dimanche, 3 = Mercredi
+        
         timeSelect.innerHTML = "";
 
-        if (dayOfWeek === 0 || dayOfWeek === 3) { // 0 = Dimanche, 3 = Mercredi
+        // 1. Fermeture exceptionnelle du 20 au 27 décembre 2026 inclus
+        if (year === 2026 && month === 12 && day >= 20 && day <= 27) {
             statusMessage.style.color = "red";
-            statusMessage.textContent = "❌ Le restaurant est fermé le mercredi et le dimanche.";
+            statusMessage.textContent = "❌ Le restaurant est fermé pour les fêtes du 19 décembre au soir au 27 décembre inclus.";
+            dateInput.value = "";
+            timeSelect.innerHTML = '<option value="" disabled selected>Restaurant fermé (Congés)</option>';
+            return;
+        }
+
+        // 2. Fermeture hebdomadaire : Mercredi uniquement
+        if (dayOfWeek === 3) {
+            statusMessage.style.color = "red";
+            statusMessage.textContent = "❌ Le restaurant est fermé le mercredi.";
             dateInput.value = "";
             timeSelect.innerHTML = '<option value="" disabled selected>Restaurant fermé</option>';
             return;
         }
+
         statusMessage.textContent = "";
 
-        let slots = [
-            "12:00", "12:15", "12:30", "12:45", "13:00", "13:15", "13:30",
-            "19:00", "19:15", "19:30", "19:45", "20:00", "20:15", "20:30", "20:45", "21:00", "21:15", "21:30"
-        ];
-        // Le vendredi (5) et samedi (6), on ferme plus tard
-        if (dayOfWeek === 5 || dayOfWeek === 6) slots.push("21:45", "22:00");
+        const midiSlots = ["12:00", "12:15", "12:30", "12:45", "13:00", "13:15", "13:30"];
+        const soirSlots = ["19:00", "19:15", "19:30", "19:45", "20:00", "20:15", "20:30", "20:45", "21:00", "21:15", "21:30"];
+        if (dayOfWeek === 5 || dayOfWeek === 6) {
+            soirSlots.push("21:45", "22:00");
+        }
+
+        let slots = [];
+
+        // 3. Dimanche (0) OU Samedi 19 décembre 2026 : Midi uniquement
+        if (dayOfWeek === 0 || (year === 2026 && month === 12 && day === 19)) {
+            slots = [...midiSlots];
+        } else {
+            slots = [...midiSlots, ...soirSlots];
+        }
 
         timeSelect.innerHTML = slots.map(slot => `<option value="${slot}:00">${slot.replace(":", "h")}</option>`).join("");
     });
