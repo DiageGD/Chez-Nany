@@ -1,4 +1,6 @@
-from fastapi import FastAPI, HTTPException, status, Security, Header
+import os
+import httpx
+from fastapi import FastAPI, HTTPException, status, Security, BackgroundTasks
 from fastapi.security import APIKeyHeader
 from fastapi.middleware.cors import CORSMiddleware
 from database import supabase, ADMIN_API_KEY
@@ -7,8 +9,12 @@ from schemas import ReservationCreate, REOPENING_DATE, TableCreate, ClientAuth
 app = FastAPI(
     title="API Chez Nany",
     description="Backend de gestion des réservations pour le restaurant Chez Nany",
-    version="2.0.0"
+    version="2.1.0"
 )
+
+BREVO_API_KEY = os.getenv("BREVO_API_KEY")
+SENDER_EMAIL = "dasilvatiago77310@gmail.com"
+SENDER_NAME = "Restaurant Chez Nany"
 
 api_key_header = APIKeyHeader(name="X-Admin-Key", auto_error=False)
 
@@ -28,6 +34,60 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+def send_confirmation_email(reservation: dict):
+    if not BREVO_API_KEY:
+        print("⚠️ BREVO_API_KEY manquante : e-mail de confirmation non envoyé.")
+        return
+
+    date_fr = "/".join(reversed(reservation["reservation_date"].split("-")))
+    time_fr = reservation["reservation_time"][:5].replace(":", "h")
+    emplacement = "Terrasse" if reservation["is_terrace"] else "Salle intérieure"
+    notes_html = f"<p><strong>Votre note :</strong> {reservation['notes']}</p>" if reservation.get("notes") else ""
+
+    html_content = f"""
+    <div style="font-family: Arial, sans-serif; max-width: 600px; margin: auto; border: 1px solid #e0e0e0; border-radius: 8px; overflow: hidden;">
+        <div style="background-color: #1a1a1a; color: #f39c12; padding: 20px; text-align: center;">
+            <h1 style="margin: 0;">Chez Nany</h1>
+            <p style="margin: 5px 0 0; color: #ffffff;">Confirmation de votre réservation</p>
+        </div>
+        <div style="padding: 25px; color: #333333; line-height: 1.6;">
+            <p>Bonjour <strong>{reservation['client_firstname']} {reservation['client_lastname']}</strong>,</p>
+            <p>Nous avons le plaisir de vous confirmer votre réservation au restaurant <strong>Chez Nany</strong>.</p>
+            <div style="background-color: #f9f9f9; padding: 15px; border-left: 4px solid #f39c12; margin: 20px 0;">
+                <p style="margin: 5px 0;">📅 <strong>Date :</strong> {date_fr}</p>
+                <p style="margin: 5px 0;">🕒 <strong>Heure :</strong> {time_fr}</p>
+                <p style="margin: 5px 0;">👥 <strong>Nombre de personnes :</strong> {reservation['people_count']}</p>
+                <p style="margin: 5px 0;">📍 <strong>Emplacement souhaité :</strong> {emplacement}</p>
+                {notes_html}
+            </div>
+            <p>Vous pouvez consulter ou annuler votre réservation à tout moment depuis votre <strong>Espace Client</strong> sur notre site web avec votre adresse e-mail et votre numéro de téléphone.</p>
+            <p style="margin-top: 25px;">À très bientôt,<br><strong>L'équipe Chez Nany</strong></p>
+        </div>
+    </div>
+    """
+
+    payload = {
+        "sender": {"name": SENDER_NAME, "email": SENDER_EMAIL},
+        "to": [{"email": reservation["client_email"], "name": f"{reservation['client_firstname']} {reservation['client_lastname']}"}],
+        "subject": f"Confirmation de votre réservation chez Chez Nany - {date_fr} à {time_fr}",
+        "htmlContent": html_content
+    }
+
+    headers = {
+        "accept": "application/json",
+        "api-key": BREVO_API_KEY,
+        "content-type": "application/json"
+    }
+
+    try:
+        res = httpx.post("https://api.brevo.com/v3/smtp/email", json=payload, headers=headers, timeout=10.0)
+        if res.status_code not in (200, 201, 202):
+            print(f"❌ Erreur Brevo ({res.status_code}) : {res.text}")
+        else:
+            print(f"✅ Mail envoyé à {reservation['client_email']}")
+    except Exception as e:
+        print(f"❌ Exception lors de l'envoi du mail : {str(e)}")
+
 @app.get("/")
 def read_root():
     return {
@@ -45,7 +105,7 @@ def get_tables():
         raise HTTPException(status_code=500, detail=f"Erreur BDD: {str(e)}")
 
 @app.post("/api/reservations", status_code=status.HTTP_201_CREATED)
-def create_reservation(payload: ReservationCreate):
+def create_reservation(payload: ReservationCreate, background_tasks: BackgroundTasks):
     try:
         req_date = payload.reservation_date.isoformat()
         req_time = payload.reservation_time
@@ -97,9 +157,12 @@ def create_reservation(payload: ReservationCreate):
         if not insert_res.data:
             raise HTTPException(status_code=500, detail="Échec de l'enregistrement de la réservation.")
 
+        created_reservation = insert_res.data[0]
+        background_tasks.add_task(send_confirmation_email, created_reservation)
+
         return {
-            "message": "Réservation confirmée avec succès !",
-            "reservation": insert_res.data[0]
+            "message": "Réservation confirmée avec succès ! Un e-mail de confirmation vous a été envoyé.",
+            "reservation": created_reservation
         }
 
     except HTTPException as he:
