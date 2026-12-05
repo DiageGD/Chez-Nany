@@ -1,4 +1,4 @@
-import os #Push Retry 1
+import os
 import httpx
 from fastapi import FastAPI, HTTPException, status, Security, BackgroundTasks
 from fastapi.security import APIKeyHeader
@@ -52,7 +52,9 @@ def send_confirmation_email(reservation: dict):
         </div>
         <div style="padding: 25px; color: #333333; line-height: 1.6;">
             <p>Bonjour <strong>{reservation['client_firstname']} {reservation['client_lastname']}</strong>,</p>
-            <p>Nous avons le plaisir de vous confirmer votre réservation au restaurant <strong>Chez Nany</strong>.</p>
+            <p>Nous vous remercions d'avoir choisi <strong>Chez Nany</strong> pour votre prochain moment gourmand !</p>
+            <p>Nous avons le plaisir de vous confirmer la bonne réception de votre réservation.</p>
+
             <div style="background-color: #f9f9f9; padding: 15px; border-left: 4px solid #f39c12; margin: 20px 0;">
                 <p style="margin: 5px 0;">📅 <strong>Date :</strong> {date_fr}</p>
                 <p style="margin: 5px 0;">🕒 <strong>Heure :</strong> {time_fr}</p>
@@ -60,14 +62,27 @@ def send_confirmation_email(reservation: dict):
                 <p style="margin: 5px 0;">📍 <strong>Emplacement souhaité :</strong> {emplacement}</p>
                 {notes_html}
             </div>
-            <p>Vous pouvez consulter ou annuler votre réservation à tout moment depuis votre <strong>Espace Client</strong> sur notre site web avec votre adresse e-mail et votre numéro de téléphone.</p>
-            <p style="margin-top: 25px;">À très bientôt,<br><strong>L'équipe Chez Nany</strong></p>
+
+            <p>Toute notre équipe sera ravie de vous accueillir et de partager avec vous un agréable moment autour de notre cuisine traditionnelle et de nos spécialités.</p>
+
+            <div style="background-color: #fdf6ec; padding: 15px; border-radius: 6px; margin: 20px 0;">
+                <p style="margin: 0 0 10px 0;">📍 <strong>Chez Nany</strong><br>
+                2 place Anatole France<br>
+                91270 Vigneux-sur-Seine</p>
+                <p style="margin: 0;">📞 <strong>01 69 00 30 99</strong></p>
+            </div>
+
+            <p>En cas d'empêchement ou de modification de votre réservation, merci de nous prévenir afin que nous puissions nous organiser au mieux.</p>
+            <p>Au plaisir de vous recevoir très bientôt !</p>
+            <p style="margin-top: 25px;"><strong>L'équipe Chez Nany</strong><br>
+            <em>La convivialité a toujours une place à table !</em></p>
         </div>
     </div>
     """
 
     payload = {
         "sender": {"name": SENDER_NAME, "email": SENDER_EMAIL},
+        "replyTo": {"email": "chez-nany@orange.fr", "name": "Restaurant Chez Nany"},
         "to": [{"email": reservation["client_email"], "name": f"{reservation['client_firstname']} {reservation['client_lastname']}"}],
         "subject": f"Confirmation de votre réservation chez Chez Nany - {date_fr} à {time_fr}",
         "htmlContent": html_content
