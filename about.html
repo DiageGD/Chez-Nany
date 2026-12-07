@@ -1,48 +1,43 @@
-<!doctype html>
+<!DOCTYPE HTML>
 <html lang="fr">
   <head>
+    <!-- Balises meta (Responsive, Charset, Theme) -->
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
+
+    <!-- Link style via CSS -->
     <link rel="stylesheet" href="style.css" />
 
+    <!-- Scripts : nav pour la navigation mobile -->
     <script src="nav.js" defer></script>
-    <script src="index.js" defer></script>
 
+    <!-- Importation des polices utiles via Google Font et pré-importation (optimisation) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Parisienne&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&family=Inter:ital,opsz,wght@0,14..32,100..900&family=Parisienne&display=swap" rel="stylesheet" />
 
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Parisienne&display=swap"
-      rel="stylesheet"
-    />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&family=Inter:ital,opsz,wght@0,14..32,100..900&family=Parisienne&display=swap"
-      rel="stylesheet"
-    />
-
+    <!-- Titre de page et flavicon -->
     <title>Chez Nany - Notre Histoire</title>
     <link rel="icon" type="image/jpeg" href="./assets/logo.jpg">
   </head>
 
   <body>
+    <!-- Header -->
     <header>
+      <!-- Barre de navigation interpages -->
       <nav class="main-nav">
+        <!-- Affichage du logo (lié à l'accueil) -->
         <div class="logo">
           <a href="index.html">
-            <img
-              src="assets/logo-light.png"
-              alt="Logo clair"
-              class="logo-light"
-            />
-            <img
-              src="assets/logo-dark.png"
-              alt="Logo foncé"
-              class="logo-dark"
-            />
+            <!-- Utilisation de deux logos (sélection en fonction du thème) -->
+            <img src="assets/logo-light.png" alt="Logo clair" class="logo-light" />
+            <img src="assets/logo-dark.png" alt="Logo foncé" class="logo-dark" />
           </a>
         </div>
 
+        <!-- Liste des liens de navigations vers les différentes pages -->
         <div class="nav-links">
           <a href="index.html">Accueil</a>
           <a href="about.html">Présentation du restaurant</a>
@@ -52,13 +47,20 @@
           <a href="espace_client.html">Mon espace</a>
         </div>
 
+        <!-- Bouton de déploiement de la liste de liens (mobile seulement) -->
         <button class="nav-toggle">☰</button>
       </nav>
     </header>
 
+
+    
+    <!-- Bloc principal (contenu de la page) -->
     <main class="about">
+      <!-- Sous-bloc descriptif (contenu de tous les sous-blocs)-->
       <section class="cadre">
+        <!-- Sous-bloc² (image x texte) -->
         <section class="split">
+          <!-- Sous-bloc³ descriptif (texte) -->
           <div class="split-text">
             <h2>Notre histoire</h2>
 
@@ -77,11 +79,13 @@
             </p>
           </div>
 
+          <!-- Sous-bloc³ visuel (image) -->
           <div class="split-image">
             <img src="assets/interieur_3.jpeg" alt="Intérieur du restaurant" />
           </div>
         </section>
 
+        <!-- Sous-bloc² inversé (texte x image) -->
         <section class="split reverse">
           <div class="split-text">
             <h2>Un héritage précieux</h2>
@@ -117,7 +121,7 @@
             <img src="assets/pot.jpg" alt="Partage" />
           </div>
         </section>
-
+        
         <section class="split">
           <div class="split-text">
             <h2>Notre viande</h2>
@@ -191,12 +195,13 @@
       </section>
     </main>
 
+
+    <!-- Footer (droits d'auteur et d'exploitation) -->
     <footer>
       <p>
         © 2026 — Site web réalisé par
-        <a href="https://diagegd.github.io/portfolio" target="_blank">
-          Tiago Da Silva </a
-        >. Les droits d'exploitation du site sont détenus par le restaurant
+        <a href="https://diagegd.github.io/portfolio" target="_blank">Tiago Da Silva</a>.
+        Les droits d'exploitation du site sont détenus par le restaurant
         <a href="index.html"> Chez Nany </a>.
       </p>
     </footer>
