@@ -1,64 +1,69 @@
-<!doctype html>
+<!DOCTYPE HTML>
 <html lang="fr">
   <head>
+    <!-- Balises meta (Responsive, Charset, Theme) -->
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    
+    <!-- Link style via CSS -->
+    <link rel="stylesheet" href="style.css" />
+
+    <!-- Scripts : nav pour la navigation mobile et administration pour la logique admin -->
+    <script src="administration.js" defer></script>
+
+    <!-- Importation des polices utiles via Google Font et pré-importation (optimisation) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+    <!-- Titre de page et flavicon -->
     <title>Administration - Chez Nany</title>
     <link rel="icon" type="image/jpeg" href="./assets/logo.jpg" />
-    <link rel="stylesheet" href="style.css" />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap"
-      rel="stylesheet"
-    />
   </head>
+
+
+  <!-- Bloc principal -->
   <body>
+    <!-- Header -->
     <header>
+      <!-- Barre de navigation interpages -->
       <nav class="main-nav">
+        <!-- Affichage du logo (lié à l'accueil) -->
         <div class="logo">
-          <a href="index.html"
-            ><img src="assets/logo-light.png" class="logo-light" /><img
-              src="assets/logo-dark.png"
-              class="logo-dark"
-          /></a>
+          <a href="index.html">
+            <!-- Utilisation de deux logos (sélection en fonction du thème) -->
+            <img src="assets/logo-light.png" class="logo-light" />
+            <img src="assets/logo-dark.png" class="logo-dark" />
+          </a>
         </div>
+        
+        <!-- Liste des liens de navigations vers les différentes pages -->
         <div class="nav-links">
-          <a href="index.html">Accueil</a
-          ><a href="administration.html">Admin</a>
+          <a href="index.html">Accueil</a>
+          <a href="administration.html">Admin</a>
         </div>
       </nav>
     </header>
 
+
+    <!-- Bloc principal -->
     <main style="padding: 40px 20px">
       <div class="account-container admin-wide" style="margin: 0 auto">
-        <!-- Section Gestion Tables -->
+        
+        <!-- Section de gestion des tables (ajouts et conteneurs) -->
         <section class="reservations-box" style="margin-bottom: 50px">
           <h2 style="color: #f39c12">⚙️ Gestion des tables</h2>
-          <form
-            id="tableForm"
-            style="display: flex; gap: 10px; margin-bottom: 20px"
-          >
-            <input
-              type="number"
-              id="tCapacite"
-              placeholder="Capacité"
-              required
-              style="width: 100px"
-            />
-            <label><input type="checkbox" id="tTerrasse" /> Terrasse</label>
+          <form id="tableForm" style="display: flex; gap: 10px; margin-bottom: 20px">
+            <input type="number" id="tCapacite" placeholder="Capacité" required style="width: 100px" />
+            <label><input type="checkbox" id="tTerrasse" />Terrasse</label>
             <button type="submit" class="btn-premium">Ajouter</button>
           </form>
-          <div
-            id="tableList"
-            style="
-              display: grid;
-              grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-              gap: 10px;
-            "
-          >
+          <div id="tableList" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px;">
           </div>
         </section>
 
-        <!-- Section Réservations -->
+        <!-- Section des réservations (affichage et modifications) -->
         <section class="reservations-box">
           <h2 style="color: #f39c12">📞 Cahier de réservations</h2>
           <div class="admin-table-wrapper">
@@ -83,6 +88,5 @@
         </section>
       </div>
     </main>
-    <script src="administration.js"></script>
   </body>
 </html>
