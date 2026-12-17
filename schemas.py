@@ -34,8 +34,8 @@ class ReservationCreate(BaseModel):
         if self.reservation_date.weekday() == 6 and self.reservation_time.hour >= 16:
             raise ValueError("Le restaurant est fermé le dimanche soir.")
         # Samedi 19 décembre 2026 : fermé le soir (à partir de 16h)
-        if self.reservation_date == date(2026, 12, 19) and self.reservation_time.hour >= 16:
-            raise ValueError("Le restaurant ferme exceptionnellement le 19 décembre au soir.")
+        #if self.reservation_date == date(2026, 12, 19) and self.reservation_time.hour >= 16:
+            #raise ValueError("Le restaurant ferme exceptionnellement le 19 décembre au soir.")
         return self
 
 
