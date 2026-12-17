@@ -46,7 +46,7 @@ document.addEventListener("DOMContentLoaded", () => {
         let slots = [];
 
         // 3. Dimanche (0) OU Samedi 19 décembre 2026 : Midi uniquement
-        if (dayOfWeek === 0 || (year === 2026 && month === 12 && day === 19)) {
+        if (dayOfWeek === 0) {
             slots = [...midiSlots];
         } else {
             slots = [...midiSlots, ...soirSlots];
